@@ -1,0 +1,11 @@
+{
+    "files.associations": {
+        "klib.h": "c",
+        "stdint.h": "c",
+        "type_traits": "c",
+        "ulib.h": "c",
+        "lib.h": "c",
+        "vme.h": "c",
+        "x86.h": "c"
+    }
+}
