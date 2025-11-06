@@ -14,7 +14,7 @@ static pipe_t *pipe_alloc();
 static void pipe_init(pipe_t *pipe);
 
 static file_t *falloc() {
-  // Lab3-1: find a file whose ref==0, init it, inc ref and return it, return NULL if none
+  // find a file whose ref==0, init it, inc ref and return it, return NULL if none
   for (file_t* file = files; file < files + TOTAL_FILE; ++file) {
     if (file->ref == 0) {
       file->type = TYPE_NONE;
@@ -34,11 +34,6 @@ file_t *fopen(const char *path, int mode, int depth) {
   file_t *fp = falloc();
   inode_t *ip = NULL;
   if (!fp) goto bad;
-  // Lab3-2, determine type according to mode
-  // iopen in Lab3-2: if file exist, open and return it
-  //       if file not exist and type==TYPE_NONE, return NULL
-  //       if file not exist and type!=TYPE_NONE, create the file as type
-  // you can ignore this in Lab3-1
   int open_type = 114514;
   if (!(mode & O_CREATE)) {
     open_type = TYPE_NONE;
@@ -53,15 +48,15 @@ file_t *fopen(const char *path, int mode, int depth) {
   if (!ip) goto bad;
   int type = itype(ip);
   if (type == TYPE_FILE || type == TYPE_DIR) {
-    // Lab3-2, if type is not DIR, go bad if mode&O_DIR
+    // if type is not DIR, go bad if mode&O_DIR
     if (type != TYPE_DIR && (mode & O_DIR)) {
       goto bad;
     }
-    // Lab3-2, if type is DIR, go bad if mode WRITE or TRUNC
+    // if type is DIR, go bad if mode WRITE or TRUNC
     if (type == TYPE_DIR && (mode & O_WRONLY || mode & O_RDWR || mode & O_TRUNC)) {
       goto bad;
     }
-    // Lab3-2, if mode&O_TRUNC, trunc the file
+    // if mode&O_TRUNC, trunc the file
     if (mode & O_TRUNC) {
       itrunc(ip);
     }
@@ -107,7 +102,7 @@ bad:
 }
 
 int fread(file_t *file, void *buf, uint32_t size) {
-  // Lab3-1, distribute read operation by file's type
+  //  distribute read operation by file's type
   // remember to add offset if type is FILE (check if iread return value >= 0!)
   if (!file->readable) return -1;
   // Check the memory access is valid
@@ -257,7 +252,6 @@ void pipe_init(pipe_t *pipe){
 }
 
 int pipe_open(file_t *pipe_files[2]) {
-  // WEEK11-link-pipe
   pipe_t *pipe = pipe_alloc();
   if(!pipe) return -1;
 

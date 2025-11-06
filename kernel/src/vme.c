@@ -32,8 +32,6 @@ static PD kpd;//Page Directory
 static PT kpt[PHY_MEM / PT_SIZE] __attribute__((used));//Page Table Array
 static size_t pm_ref[PHY_MEM / PGSIZE];
 
-// WEEK3-virtual-memory
-
 void init_page() {
   extern char end;
   panic_on((size_t)(&end) >= KER_MEM - PGSIZE, "Kernel too big (MLE)");
@@ -75,7 +73,7 @@ void init_page() {
 }
 
 void *kalloc() {
-  // WEEK3-virtual-memory: alloc a page from kernel heap, abort when heap empty
+  // alloc a page from kernel heap, abort when heap empty
   if(free_page_list==NULL){
     assert(0);
   }
@@ -87,7 +85,7 @@ void *kalloc() {
 }
 
 void kfree(void *ptr) {
-  // WEEK3-virtual-memory: free a page to kernel heap
+  // free a page to kernel heap
   // you can just do nothing :)
   page_t *page = (page_t *)ptr;
   pm_ref[PA2PGID(page)]--;
@@ -99,7 +97,7 @@ void kfree(void *ptr) {
 }
 
 PD *vm_alloc() {
-  // WEEK3-virtual-memory: alloc a new pgdir, map memory under PHY_MEM identityly
+  // alloc a new pgdir, map memory under PHY_MEM identityly
   PD *pgdir=(PD *)kalloc();
   for(int i = 0; i < PHY_MEM / PT_SIZE; i++) {
     pgdir->pde[i].val = MAKE_PDE(kpt + i, 3);
@@ -116,7 +114,7 @@ PD *vm_alloc() {
 }
 
 void vm_teardown(PD *pgdir) {
-  //WEEK3-virtual-memory: free all pages mapping above PHY_MEM in pgdir, then free itself
+  // free all pages mapping above PHY_MEM in pgdir, then free itself
    for (int i = PHY_MEM / PT_SIZE; i < NR_PDE; i++) {
     // unmap the PT
     if (!(pgdir->pde[i].present)) {
@@ -178,7 +176,7 @@ void *vm_walk(PD *pgdir, size_t va, int prot) {
 }
 
 void vm_map(PD *pgdir, size_t va, size_t len, int prot) {
-  // WEEK3-virtual-memory: map [PAGE_DOWN(va), PAGE_UP(va+len)) at pgdir, with prot
+  // map [PAGE_DOWN(va), PAGE_UP(va+len)) at pgdir, with prot
   // if have already mapped pages, just let pte->prot |= prot
   assert(prot & PTE_P);
   assert((prot & ~7) == 0);
@@ -199,7 +197,7 @@ void vm_map(PD *pgdir, size_t va, size_t len, int prot) {
 }
 
 void vm_unmap(PD *pgdir, size_t va, size_t len) {
-  // WEEK3-virtual-memory: unmap and free [va, va+len) at pgdir
+  // unmap and free [va, va+len) at pgdir
   // you can just do nothing :)
   assert(ADDR2OFF(va) == 0);
   assert(ADDR2OFF(len) == 0);
@@ -216,7 +214,7 @@ void vm_unmap(PD *pgdir, size_t va, size_t len) {
 }
 
 void vm_copycurr(PD *pgdir) {
-  // WEEK4-process-api: copy memory mapped in curr pd to pgdir
+  // copy memory mapped in curr pd to pgdir
   for(size_t addr=PHY_MEM;addr<USR_MEM;addr+=PGSIZE){
     PTE *pg_old=vm_walkpte(vm_curr(),addr,0);
     if (pg_old == NULL || !(pg_old->val & PTE_P)) {
@@ -244,7 +242,6 @@ void vm_copycurr(PD *pgdir) {
 
 }
 
-// WEEK6-sychronization
 void vm_pgfault(size_t va, int errcode) {
   if (errcode & 2) { // write error
     PD *pgdir = vm_curr();
@@ -274,7 +271,6 @@ bad:
 }
 
 void *mmio_map_region(uint32_t pa, uint32_t size){ 
-  // WEEK12-network
   // Reserve size bytes in the DEVSPACE region. 
   // Return the base of the reserved region.  size does *not*
   // have to be multiple of PGSIZE. 

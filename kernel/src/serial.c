@@ -5,7 +5,7 @@
 
 #define SERIAL_PORT 0x3F8
 
-// TODO: WEEK5-semaphore use sem to sync serial
+// use sem to sync serial
 static sem_t serial_sem;
 
 void init_serial() {
@@ -18,7 +18,6 @@ void init_serial() {
   outb(SERIAL_PORT + 4, 0x0B);
   outb(SERIAL_PORT + 1, 0x01);
   putchar('\n'); // start a new line
-  // TODO: uncomment me in WEEK5-semaphore
   sem_init(&serial_sem, 0);
 }
 
@@ -38,7 +37,7 @@ static int head, tail, clapboard;
 
 static void push_back(char ch) {
   buffer[tail++ % BUFFER_SIZE] = ch;
-  // TODO: WEEK5-semaphore V(sem) tail-clapboard times if ch=='\n'
+  // V(sem) tail-clapboard times if ch=='\n'
   if (ch == '\n') {
     for(int i=0;i<tail-clapboard;i++)sem_v(&serial_sem);
     clapboard = tail;
@@ -95,8 +94,6 @@ char getchar() {
     //sti(); hlt(); cli(); // change to me in WEEK2-interrupt
     proc_yield(); // change to me in WEEK4-process-api
   }
-
-  // TODO: WEEK5-semaphore rewrite getchar with sem, P(sem) then pop_front
 
   return ch;
 }

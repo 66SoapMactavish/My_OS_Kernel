@@ -15,12 +15,12 @@ int main() {
   init_gdt();
   init_serial();
   init_fs();
-  init_page(); // uncomment me at WEEK3-virtual-memory
-  init_cte(); // uncomment me at WEEK2-interrupt
-  init_timer(); // uncomment me at WEEK2-interrupt
-  init_proc(); // uncomment me at WEEK1-os-start
-  init_dev(); // uncomment me at Lab3-1
-  init_pci(); // uncomment me at Lab3-2
+  init_page(); 
+  init_cte(); 
+  init_timer(); 
+  init_proc(); 
+  init_dev(); 
+  init_pci(); 
   printf("Hello from OS!\n");
   init_user_and_go();
   panic("should never come back");
@@ -34,7 +34,6 @@ void init_user_and_go() {
   assert(load_user(proc->pgdir, proc->ctx, "sh", argv) == 0);
   proc_addready(proc);
   sti();
-  // WEEK7-thread: kernel free all isolated processes or detached threads
   proc_t *kernel = proc_curr();
   // infinit loop
   while(1){

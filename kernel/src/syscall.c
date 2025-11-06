@@ -14,7 +14,7 @@ typedef int (*syshandle_t)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern void *syscall_handle[NR_SYS];
 
 void do_syscall(Context *ctx) {
-  // TODO: WEEK2-interrupt call specific syscall handle and set ctx register
+  // call specific syscall handle and set ctx register
   int sysnum = ctx->eax;
   uint32_t arg1 = ctx->ebx;
   uint32_t arg2 = ctx->ecx;
@@ -50,18 +50,16 @@ int sys_read(int fd, void *buf, size_t count) {
 
 
 int sys_brk(void *addr) {
-  // TODO: WEEK3-virtual-memory
-  proc_t * proc = proc_curr()->group_leader;// uncomment me in WEEK3-virtual-memory
-  size_t brk = proc->brk; // rewrite me
-  size_t new_brk = (size_t)PAGE_UP(addr); // rewrite me
+  proc_t * proc = proc_curr()->group_leader;
+  size_t brk = proc->brk; 
+  size_t new_brk = (size_t)PAGE_UP(addr); 
   if (brk == 0) {
-    proc_curr()->brk = new_brk; // uncomment me in WEEK3-virtual-memory
+    proc_curr()->brk = new_brk; 
   } else if (new_brk > brk) {
     vm_map(proc->pgdir, brk, new_brk - brk, 7);
     proc->brk = new_brk;
   } else if (new_brk < brk) {
     // can just do nothing
-    // recover memory, Lab 1 extend
     vm_unmap(proc->pgdir, new_brk, brk - new_brk);
     proc_curr()->brk = new_brk;
   }
@@ -69,18 +67,16 @@ int sys_brk(void *addr) {
 }
 
 void sys_sleep(int ticks) {
-  // TODO(); // WEEK2-interrupt
   uint32_t beg_tick = get_tick();
   while(get_tick() - beg_tick <= ticks){
-    //sti(); hlt(); cli(); // chage to me in WEEK2-interrupt
-    proc_yield(); // change to me in WEEK4-process-api
+    //sti(); hlt(); cli(); 
+    proc_yield(); 
     // thread_yield();
   }
   return;
 }
 
 int sys_exec(const char *path, char *const argv[]) {
-  // TODO(); // WEEK2-interrupt, WEEK3-virtual-memory
   PD *pd_new = vm_alloc();
   proc_t *proc = proc_curr()->group_leader;
   assert(proc);
@@ -95,7 +91,6 @@ int sys_exec(const char *path, char *const argv[]) {
   set_tss(KSEL(SEG_KDATA), (uint32_t)proc->kstack + PGSIZE);
   vm_teardown(pd_old);
 
-  //WEEK7-thread
   for (proc_t *thread = proc->thread_group; thread != NULL; thread = thread->thread_group) {
     thread_free(thread);
   }
@@ -103,20 +98,16 @@ int sys_exec(const char *path, char *const argv[]) {
   proc->thread_num = 1;
   proc_run(proc);
 
-
-  // WEEK3-virtual-memory
   // DEFAULT
   printf("sys_exec is not implemented yet.");
   while(1);
 }
 
 int sys_getpid() {
-  // WEEK3-virtual-memory
   return proc_curr()->tgid;
 }
 
 int sys_gettid() {
-  //WEEK7-thread
   return proc_curr()->pid;
 }
 
@@ -125,7 +116,6 @@ void sys_yield() {
 }
 
 int sys_fork() {
-  // WEEK4-process-api
   proc_t* free=proc_alloc();
   if(free==NULL)return -1;
   proc_copycurr(free);
@@ -134,7 +124,6 @@ int sys_fork() {
 }
 
 void sys_exit(int status) {
-  // WEEK7-thread
   proc_t *proc = proc_curr();
   if (proc->tgid != proc->pid) {
     proc->group_leader->thread_num--;
@@ -165,19 +154,16 @@ void sys_exit(int status) {
 }
 
 void sys_exit_group(int status) {
-  // WEEK7-thread
   proc_t *proc = proc_curr();
   for (proc_t *thread = proc->thread_group; thread != NULL; thread = thread->thread_group) {
     thread_free(thread);
   }
-  // WEEK4 process api
   proc_makezombie(proc_curr(),status);
   INT(0x81);
   assert(0);
 }
 
 int sys_wait(int *status) {
-  // WEEK4 process api
   proc_t* current=proc_curr()->group_leader;
   if(current->child_num==0)return-1;
   
@@ -199,7 +185,6 @@ int sys_wait(int *status) {
 }
 
 int sys_sem_open(int value) {
-  // WEEK5-semaphore
   proc_t* proc=proc_curr()->group_leader;
   int key=proc_allocusem(proc);
   if(key==-1)return -1;
@@ -213,7 +198,6 @@ int sys_sem_open(int value) {
 }
 
 int sys_sem_p(int sem_id) {
-  // WEEK5-semaphore
   proc_t* proc=proc_curr()->group_leader;
   usem_t* dest=proc_getusem(proc,sem_id);
   if(dest==NULL)return -1;
@@ -223,7 +207,6 @@ int sys_sem_p(int sem_id) {
 }
 
 int sys_sem_v(int sem_id) {
-  // WEEK5-semaphore
   proc_t* proc=proc_curr()->group_leader;
   usem_t* dest=proc_getusem(proc,sem_id);
   if(dest==NULL)return -1;
@@ -233,7 +216,6 @@ int sys_sem_v(int sem_id) {
 }
 
 int sys_sem_close(int sem_id) {
-  // WEEK5-semaphore
 
   proc_t* proc=proc_curr()->group_leader;
   usem_t* dest=proc_getusem(proc,sem_id);
@@ -245,7 +227,7 @@ int sys_sem_close(int sem_id) {
 }
 
 int sys_open(const char *path, int mode) {
-  // Lab3-1
+
   proc_t *proc = proc_curr()->group_leader;
   int fd = proc_allocfile(proc);
   if (fd < 0) {
@@ -260,7 +242,7 @@ int sys_open(const char *path, int mode) {
 }
 
 int sys_close(int fd) {
-  // Lab3-1
+
   proc_t *proc = proc_curr()->group_leader;
   file_t *file = proc_getfile(proc, fd);
   if (file == NULL) {
@@ -273,7 +255,7 @@ int sys_close(int fd) {
 }
 
 int sys_dup(int fd) {
-  // Lab3-1
+
   proc_t *proc = proc_curr()->group_leader;
   int new_fd = proc_allocfile(proc);
   if (new_fd < 0) {
@@ -289,7 +271,7 @@ int sys_dup(int fd) {
 }
 
 uint32_t sys_lseek(int fd, uint32_t off, int whence) {
-  // Lab3-1
+
   proc_t *proc = proc_curr()->group_leader;
   file_t *file = proc_getfile(proc, fd);
   if (file == NULL) {
@@ -332,7 +314,7 @@ int sys_fstat(int fd, struct stat *st) {
 
 
 int sys_chdir(const char *path) {
-  // Lab3-2
+
   proc_t *proc = proc_curr()->group_leader;
   inode_t *inode = iopen(path, TYPE_NONE);
   if (inode == NULL) {
@@ -527,7 +509,6 @@ int sys_symlink(const char *oldpath, const char *newpath) {
 }
 
 int sys_sigaction(int signo, const void *act, void **oldact){
-  // WEEK8-signal: set new signal action handler
   proc_t *proc = proc_curr();
   if (signo < 0 || signo >= SIGNAL_NUM) {
     return -1;
@@ -539,7 +520,6 @@ int sys_sigaction(int signo, const void *act, void **oldact){
   return 0;
 }
 int sys_sigprocmask(int how, const int set, int *oldset){
-  // WEEK8-signal: set new signal action handler
   proc_t *proc = proc_curr();
   if (oldset) {
     *oldset = proc->sigblocked;
@@ -555,7 +535,6 @@ int sys_sigprocmask(int how, const int set, int *oldset){
 }
 
 int sys_arp_create(char *interface, char *ipAddr, char *arpResp, size_t size){
-  // TODO(); // WEEK12-network
   assert(ipAddr);
   if(send_arpRequest(interface, ipAddr, arpResp) < 0) return -1;
 
@@ -563,12 +542,10 @@ int sys_arp_create(char *interface, char *ipAddr, char *arpResp, size_t size){
 }
 
 int sys_arp_serve(char *interface){
-  // TODO(); // WEEK12-network
   return recv_arpRequest(interface);
 }
 
 int sys_arp_receive(char *buff, size_t size){
-  // TODO(); // WEEK12-network
   int return_size = e1000_receive(buff, size);
   if(return_size == 0) return -1;
   return return_size;

@@ -1,9 +1,5 @@
 #ifndef __ARP_FRAME_H__
 #define __ARP_FRAME_H__
-/**
- *edit1: Anmol Vatsa<anvatsa@cs.utah.edu>
- *take stuff from the c file and put it here for includes
- */
 
 #include <stdint.h>
 #include <stdbool.h>

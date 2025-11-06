@@ -3,7 +3,6 @@
 
 #include "klib.h"
 
-// WEEK8-signal
 #define SIGNAL_NUM 6
 
 #define SIGSTOP     0  // unblockable

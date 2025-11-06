@@ -173,7 +173,7 @@ static void diwrite(const dinode_t *di, uint32_t no) {
 }
 
 static uint32_t dialloc(int type) {
-  // Lab3-2: iterate all dinode, find a empty one (type==TYPE_NONE)
+  // iterate all dinode, find a empty one (type==TYPE_NONE)
   // set type, clean other infos and return its no (remember to write back)
   // if no empty one, just abort
   // note that first (0th) inode always unused, because dirent's inode 0 mark invalid
@@ -197,7 +197,7 @@ static void difree(uint32_t no) {
 }
 
 static uint32_t balloc() {
-  // Lab3-2: iterate bitmap, find one free block
+  // iterate bitmap, find one free block
   // set the bit, clean the blk (can call bzero) and return its no
   // if no free block, just abort
   uint32_t byte;
@@ -216,7 +216,7 @@ static uint32_t balloc() {
 }
 
 static void bfree(uint32_t blkno) {
-  // Lab3-2: clean the bit of blkno in bitmap
+  // clean the bit of blkno in bitmap
   assert(blkno >= 64); // cannot free first 64 block
   uint32_t byte;
   uint32_t off = (blkno / 32) * 4;
@@ -229,7 +229,6 @@ static void bfree(uint32_t blkno) {
 static inode_t inodes[INODE_NUM];
 
 static inode_t *iget(uint32_t no) {
-  // Lab3-2
   // if there exist one inode whose no is just no, inc its ref and return it
   for (int i = 0; i<INODE_NUM; i++) {
     if (inodes[i].ref > 0 && inodes[i].no == no) {
@@ -271,7 +270,7 @@ static inode_t *iget(uint32_t no) {
 }
 
 static void iupdate(inode_t *inode) {
-  // Lab3-2: sync the inode->dinode to disk
+  // sync the inode->dinode to disk
   // call me EVERYTIME after you edit inode->dinode
   diwrite(inode->dinode, inode->no);
 }
@@ -309,7 +308,7 @@ static const char* skipelem(const char *path, char *name) {
 }
 
 static void idirinit(inode_t *inode, inode_t *parent) {
-  // Lab3-2: init the dir inode, i.e. create . and .. dirent
+  // init the dir inode, i.e. create . and .. dirent
   assert(inode->dinode->type == TYPE_DIR);
   assert(parent->dinode->type == TYPE_DIR); // both should be dir
   assert(inode->dinode->size == 0); // inode shoule be empty
@@ -325,7 +324,7 @@ static void idirinit(inode_t *inode, inode_t *parent) {
 }
 
 static inode_t *ilookup(inode_t *parent, const char *name, uint32_t *off, int type) {
-  // Lab3-2: iterate the parent dir, find a file whose name is name
+  // iterate the parent dir, find a file whose name is name
   // if off is not NULL, store the offset of the dirent_t to it
   // if no such file and type == TYPE_NONE, return NULL
   // if no such file and type != TYPE_NONE, create the file with the type
@@ -366,7 +365,7 @@ static inode_t *ilookup(inode_t *parent, const char *name, uint32_t *off, int ty
 }
 
 static inode_t *iopen_parent(const char *path, char *name) {
-  // Lab3-2: open the parent dir of path, store the basename to name
+  // open the parent dir of path, store the basename to name
   // if no such parent, return NULL
   inode_t *ip, *next;
   // set search starting inode
@@ -402,7 +401,7 @@ static inode_t *iopen_parent(const char *path, char *name) {
 }
 
 inode_t *iopen(const char *path, int type) {
-  // Lab3-2: if file exist, open and return it
+  // if file exist, open and return it
   // if file not exist and type==TYPE_NONE, return NULL
   // if file not exist and type!=TYPE_NONE, create the file as type
   char name[MAX_NAME + 1];
@@ -451,7 +450,7 @@ static uint32_t iwalk(inode_t *inode, uint32_t no) {
 }
 
 int iread(inode_t *inode, uint32_t off, void *buf, uint32_t len) {
-  // Lab3-2: read the inode's data [off, MIN(off+len, size)) to buf
+  // read the inode's data [off, MIN(off+len, size)) to buf
   // use iwalk to get the blkno and read blk by blk
   len = MIN(len, isize(inode) - off);
   if (len <= 0) return 0;
@@ -472,7 +471,7 @@ int iread(inode_t *inode, uint32_t off, void *buf, uint32_t len) {
 }
 
 int iwrite(inode_t *inode, uint32_t off, const void *buf, uint32_t len) {
-  // Lab3-2: write buf to the inode's data [off, off+len)
+  // write buf to the inode's data [off, off+len)
   // if off>size, return -1 (can not cross size before write)
   // if off+len>size, update it as new size (but can cross size after write)
   // use iwalk to get the blkno and read blk by blk
@@ -499,7 +498,7 @@ int iwrite(inode_t *inode, uint32_t off, const void *buf, uint32_t len) {
 }
 
 void itrunc(inode_t *inode) {
-  // Lab3-2: free all data block used by inode (direct and indirect)
+  // free all data block used by inode (direct and indirect)
   // mark all address of inode 0 and mark its size 0
   for (int i = 0; i < NDIRECT; i++) {
     if (inode->dinode->addrs[i] != 0) {
@@ -578,7 +577,7 @@ void iadddev(const char *name, int id) {
 }
 
 static int idirempty(inode_t *inode) {
-  // Lab3-2: return whether the dir of inode is empty
+  // return whether the dir of inode is empty
   // the first two dirent of dir must be . and ..
   // you just need to check whether other dirent are all invalid
   assert(inode->dinode->type == TYPE_DIR);
@@ -592,7 +591,7 @@ static int idirempty(inode_t *inode) {
 }
 
 int iremove(const char *path) {
-  // Lab3-2: remove the file, return 0 on success, otherwise -1
+  // remove the file, return 0 on success, otherwise -1
   // first open its parent, if no parent, return -1
   // then find file in parent, if not exist, return -1
   // if the file need to remove is a dir, only remove it when it's empty
